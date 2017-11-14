@@ -9,11 +9,15 @@ This has no cost and licensing associated with it.
 Look at the BitmapMessageTest.java test case. It gives you the basics on how to operate with BitmapMessage.
 
 
-Create a list containing your packager for individual fields. The ordering is important. The packagers generally start with the pan field 2, hence the preceding 0,1 elements are made NOPDataPackager. 
-If you want to define an LLVar package where the LL is in ebcdic data abd var is in ebcdic data  you do whats defined for field 2 add(new Field("2", new EbcdicLengthPackager(2), new EbcdicDataPackager()));
-If it was LLL yo would simply do EbcdicLengthPackager(3).
-If there is no variable length portion to a field, just a fixed field, then you just use the data packager to deine the field.
-Packagers for BCD,Binary, Ascii and EBCDIC have been provided for the length and data formatters. Take a look at their test cases to understand how its used. 
+Create a list containing your packager for individual fields. 
+The ordering is important. The packagers generally start with the pan field 2, hence the preceding 0,1 elements are made NOPDataPackager. 
+If you want to define an LLVar package where the LL is in EBCDIC data (so an EBCDIC F0F1 length would represent 12) and the var is in ebcdic data  you create a field like
+
+    add(new Field("2", new EbcdicLengthPackager(2), new EbcdicDataPackager()));
+
+If it was LLL you would simply do EbcdicLengthPackager(3).
+If there is no variable length portion to a field, just a fixed field, then you just use the data packager to the field.
+Packagers for BCD,Binary, Ascii and EBCDIC have been provided for the length and data. Take a look at their test cases to understand how its used. 
 
     final List<Field> subfields = new ArrayList<Field>() {
                                     {
@@ -132,3 +136,6 @@ You can see the unpacked message using the deacribe ethod
 
 
 You can use the get and set methods to get values and set values for the data elements.
+The data packagers have a compliance parameter, which can be passed in to make sure you don't inadvertently print the pans,tracks,cvv and expiry date in the clear.
+
+A specialized Tag Length Value data packager is also available to handle standard (non ber tlv) tlv data.
