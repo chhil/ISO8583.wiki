@@ -139,3 +139,57 @@ You can use the get and set methods to get values and set values for the data el
 The data packagers have a compliance parameter, which can be passed in to make sure you don't inadvertently print the pans,tracks,cvv and expiry date in the clear.
 
 A specialized Tag Length Value data packager is also available to handle standard (non ber tlv) tlv data.
+
+Example
+Here field 2 is a TLV field prepended by a 
+
+    public void unpackPacktest2() throws Exception {
+        final List<Field> subfields = new ArrayList<Field>() {
+            {
+                add(new Field<String>("0", new NOPDataPackager(0)));
+                add(new Field<String>("1", new NOPDataPackager(0)));
+                add(new Field<Map<String, String>>("2", new AsciiLengthPackager(3), new GenericTLVDataPackager(
+                        new AsciiDataPackager(3), new AsciiLengthPackager(3), new AsciiDataPackager())));
+
+            }
+        };
+
+        final List<Field<String>> fields = new ArrayList<Field<String>>() {
+            {
+                add(new Field("0", new AsciiDataPackager(4)));
+                add(new Field("1", new BitmapPackager(8), subfields));
+
+            }
+        };
+
+        BitmapMessage bm = new BitmapMessage<>(fields);
+
+        HashMap<String, String> h = new HashMap<String, String>() {
+            {
+                put("005", "55555");
+                put("006", "666666");
+                put("007", "7777777");
+            }
+        };
+
+        bm.setMTI("0100");
+        bm.set("2", h);
+        byte[] x = bm.pack();
+
+        System.out.println(bm.describe()));
+
+    }
+
+The output would be...
+
+    [         0] : [0100]  
+      
+    [Bitmap Hex] : [4000000000000000]  
+    [Bitmap Bit] : [2 ]  
+    [         2] : [  
+                     [tag  ][length][value]  
+                     [005  ][5     ][55555]  
+                     [006  ][6     ][666666]  
+                     [007  ][7     ][7777777]  
+                   ]  
+
